@@ -19,13 +19,12 @@ This first version intentionally starts small:
 
 - Node.js 22.15 or newer.
 - npm.
-- A local browser/media environment supported by Hypit.
+- A local browser/media environment supported by Hypit. The bootstrap script installs Hypit's pinned HyperFrames package and prepares its managed browser.
 - Optional later: Python/local TTS tooling.
 
 ## Quick start
 
-    ./scripts/check-env.sh
-    npm install
+    ./scripts/bootstrap.sh
     npm run check
     npm run plan
     npm run render:demo
@@ -62,3 +61,20 @@ Any future paid image, video, voice, or LLM provider must be opt-in and document
 ChatGPT and Antigravity subscription access is not the same as API access. For v0, images created through those subscribed apps are imported as files rather than requested automatically by Hypit.
 
 See docs/architecture.md for the intended pipeline and docs/voice.md for the local TTS direction.
+
+
+## HyperFrames local runtime
+
+Hypit's local renderer uses an exact machine-level HyperFrames package rather than treating it as an ordinary project dependency.
+
+If preflight reports:
+
+    MANAGED_PROGRAM_DOWN: hyperframes.local is not usable: cannot locate installed package hyperframes
+
+run:
+
+    npm run prepare:hyperframes
+    npm run programs:up
+    npm run plan
+
+The pinned version for Hypit 0.1.10 is hyperframes 0.7.101.
