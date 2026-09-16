@@ -1,67 +1,56 @@
 # Raeved Clipper
 
-Automated reference-to-edited-video pipeline built around Codex + Hypit.
+Automated reference-to-edited-video pipeline built around **Codex + Hypit**, following Hypit's own production model instead of a custom editing checklist.
 
-The normal workflow is one command:
+Normal usage is still one command:
 
 ```bash
 npm run edit -- assets/reference/sample-video.mp4 sample-video
 ```
 
-That command runs the complete pipeline:
+## What the pipeline does
 
 ```text
-input video
+reference video
    ↓
-local Hypit inspection
+Hypit media evidence
    ↓
-Codex non-interactive editing agent
+reference ANALYSIS.md + TIMELINE.md
    ↓
-native Hypit creator-style editing
+production BRIEF.md
    ↓
-local narration when required/helpful
+director TREATMENT.md
    ↓
-local render
+Hypit Author Source / Recipes / Runs
    ↓
-rendered-frame visual QC + revision
+semantic Timeline + components
+   ↓
+render
+   ↓
+watch/listen to final MP4
+   ↓
+revise Treatment or implementation if needed
    ↓
 projects/<name>/output/final.mp4
 ```
 
-There is no faithful-clone stage.
+There is no faithful-clone stage and no required list of titles, zooms, effects, or narration.
 
-## Default creator profile
+## Why this structure
 
-The default profile lives at:
+Hypit's production prior is semantic:
 
-```text
-config/edit-profile.json
-```
+- reference seconds locate evidence,
+- Script Segments describe performable passages,
+- Selections describe meaningful spans,
+- Moments describe meaningful events,
+- components decide how those meanings appear,
+- Brief records the user's goal,
+- Treatment is the director's creative answer.
 
-It is intentionally stronger than a minimal cleanup pass. The finished video should feel visibly authored.
+That means a title appears because it helps an idea land, B-roll covers an explanation because it supports that explanation, and a reveal/effect/sound can share a Moment because they serve the same payoff.
 
-For the current creator profile, the pipeline expects:
-- at least 5 meaningful edit operations,
-- at least 3 editorial categories,
-- 2–5 animated mini-titles/callouts,
-- at least 3 purposeful motion accents,
-- short local narration when the source has no audio,
-- explicit text contrast protection,
-- rendered-output visual QC before completion.
-
-These are profile settings rather than hard-coded prompt prose, so the style can evolve without changing the orchestration.
-
-## Requirements
-
-- Node.js 22.15+
-- npm
-- FFmpeg / FFprobe
-- Hypit local runtime
-- Codex CLI authenticated on the machine
-- Hypit Skill available to Codex
-- macOS for the current zero-cost local narration backend
-
-The pipeline uses `codex exec` non-interactively and reuses the machine's existing Codex authentication.
+The pipeline does not force decoration merely to prove that editing happened.
 
 ## Run
 
@@ -72,14 +61,10 @@ npm run edit -- <video-path> [project-name]
 Example:
 
 ```bash
-npm run edit -- assets/reference/sample-video.mp4 sample-video
-```
-
-If the project already exists and you intentionally want a clean rerun:
-
-```bash
 npm run edit -- assets/reference/sample-video.mp4 sample-video --force
 ```
+
+Use `--force` when replacing a project created by the previous workflow.
 
 Final deliverable:
 
@@ -87,29 +72,29 @@ Final deliverable:
 projects/sample-video/output/final.mp4
 ```
 
-## Fixed project schema
+## Hypit-native project layout
 
 ```text
 projects/<name>/
 ├── job.json
-├── profile.json
-├── input/
-│   └── source.<ext>
-├── analysis/
-│   ├── source-probe.json
-│   ├── source-boundaries.json
-│   └── source-overview.jpg
-├── edit-plan.json
-├── production/
-│   ├── main.svml
-│   ├── main.svrun
-│   ├── narration.txt          # when narration is used
-│   ├── narration.wav          # generated locally; ignored by Git
-│   ├── *.svs
-│   └── packages/              # optional
-├── qc/
-│   ├── final-overview.jpg
-│   └── report.json
+├── references/
+│   └── source/
+│       ├── source.mp4
+│       ├── ANALYSIS.md
+│       ├── TIMELINE.md
+│       ├── probe.json
+│       ├── boundaries.json
+│       └── evidence/
+│           └── overview.jpg
+├── productions/
+│   └── main/
+│       ├── BRIEF.md
+│       ├── TREATMENT.md
+│       ├── authors/
+│       ├── recipes/
+│       ├── runs/
+│       ├── assets/
+│       └── PROGRESS.md        # optional while work is in progress
 ├── output/
 │   └── final.mp4
 └── agent/
@@ -117,68 +102,50 @@ projects/<name>/
     └── result.json
 ```
 
-## Hypit is the editor
+This mirrors Hypit's recommended separation of **reference truth** from **target truth**.
 
-The editing agent is required to use native Hypit authoring capabilities instead of merely cutting and rejoining the source.
+## Editing philosophy
 
-Examples include:
-- `media:Transform` for trim/retime,
-- `media-track` for crop/reframe/punch-ins/overlays/B-roll,
-- `typography-track` for animated mini-titles/callouts,
-- `caption-fine` for readable timed captions,
-- sound/audio tracks for source audio or narration,
-- effects/transitions when useful,
-- Film/Render for final composition.
+The agent is expected to use the installed Hypit Skill and choose the right production abstractions for the Treatment:
 
-## Local narration
+- Performance
+- Media / B-roll
+- Caption
+- Typography
+- MG
+- Effects
+- Sound / Audio
+- project components for coordinated layout/state/motion
 
-For a silent source, the creator profile currently requires short narration.
+No one system is mandatory.
 
-The agent generates it locally on macOS using:
+For spoken work, semantic authoring through Script + Selections + Moments is preferred. For speechless work, wordless Segments, authored Timeline intervals, visual action, and components can carry the piece without inventing narration.
 
-```bash
-node scripts/narrate-local.mjs \
-  --text-file projects/<name>/production/narration.txt \
-  --to projects/<name>/production/narration.wav
-```
+## Quality gate
 
-This uses the built-in macOS `say` command plus FFmpeg. It does not call a paid TTS API.
+The validator does not count effects.
 
-The generated WAV is then authored into the Hypit composition using native audio/media tracks.
+Instead it checks that:
+- the reference Analysis and Timeline were actually developed,
+- the production Treatment was actually developed,
+- Author Source and Run files exist,
+- the final MP4 exists and probes correctly,
+- the agent reports that it watched/listened to the final encoded file,
+- the final output satisfies the Brief and realizes the Treatment.
 
-## What counts as edited
+This follows Hypit's own principle: **done means watched**.
 
-The output must not be:
-- the original split into shots and rejoined,
-- effectively identical timing/framing with cosmetic text,
-- only a re-encode,
-- static labels pasted on top,
-- random zooms/effects with no editorial purpose.
+## Cost
 
-The result should visibly show production value through structure, motion, framing, text treatment, and audio where appropriate.
+Paid generation or speech services are not used unless explicitly authorized.
 
-## Text quality
-
-Text is mandatory only where the profile requires it.
-
-Mini-titles must animate and remain readable on the real background. The agent must review the actual rendered frames and fix:
-- dark-on-dark text,
-- collisions with baked captions,
-- unsafe placement,
-- weak visual hierarchy,
-- overlays that do not belong to the source style.
-
-## Validate an existing job
-
-```bash
-npm run edit:validate -- sample-video
-```
+The agent may reuse source/local media, build local project components, and use local HyperFrames rendering.
 
 ## Local runtime repair
 
 The existing HyperFrames compatibility workaround remains intact.
 
-If local rendering reports missing Hypit/HyperFrames internals:
+If rendering reports missing Hypit/HyperFrames internals:
 
 ```bash
 npm run prepare:hyperframes
