@@ -2,9 +2,7 @@
 
 ## Product goal
 
-Raeved Clipper produces a visibly authored edited video from an existing video.
-
-The primary deliverable is the edited output. Do not create a faithful clone as a required intermediate artifact.
+Raeved Clipper automates a Hypit production from an existing reference video.
 
 Normal usage:
 
@@ -12,102 +10,69 @@ Normal usage:
 npm run edit -- <video-path> [project-name]
 ```
 
-Do not reintroduce a manual prompt-by-prompt workflow.
+Do not reintroduce clone-first stages, edit quotas, mandatory mini-titles, mandatory zooms, or mandatory narration.
 
-## Edit profile
+## Follow Hypit's production model
 
-Always read the job's `profile.json`.
+Use the installed Hypit Skill as the source of truth for creative and technical workflow.
 
-The default creator profile intentionally requires more than a minimal cleanup pass:
-- animated mini-titles/callouts,
-- purposeful motion accents,
-- stronger pacing/framing decisions,
-- local narration for silent sources,
-- rendered-output visual QC.
-
-Do not silently weaken the profile just to make validation easier.
-
-## Canonical project layout
-
-Every job must use:
+The durable project state is:
 
 ```text
 projects/<name>/
-  job.json
-  profile.json
-  input/source.<ext>
-  analysis/
-  edit-plan.json
-  production/main.svml
-  production/main.svrun
-  production/narration.txt   # when used
-  production/narration.wav   # generated asset
-  qc/
+  references/source/
+    source.*
+    ANALYSIS.md
+    TIMELINE.md
+    evidence/
+  productions/main/
+    BRIEF.md
+    TREATMENT.md
+    authors/
+    recipes/
+    runs/
+    assets/
   output/final.mp4
-  agent/
 ```
 
-## Hypit editing requirement
+Keep reference truth separate from target truth.
 
-Hypit is the editing system, not only the renderer.
+## Creative responsibility
 
-Use native Hypit capabilities where appropriate:
-- media transforms for trim/retime,
-- media tracks + Frames for crop/reframe/punch-ins/B-roll/overlays,
-- typography for animated mini-titles/callouts,
-- captions where appropriate,
-- audio/sound tracks for source audio/local narration,
-- effects/transitions when useful,
-- Film/Render for final composition.
+Brief records the user's goal.
 
-Use installed vocabulary rather than inventing syntax.
+Treatment is the director's creative answer.
 
-A source split into pieces and rejoined with nearly identical presentation is not an edited deliverable.
+Do not define quality by the number of editing gestures. Choose picture, text, sound, motion, effects, and restraint based on what the Treatment needs.
 
-## Narration
+Use semantic authoring when appropriate:
+- Script Segments for performable passages,
+- Selections for meaningful spans,
+- Moments for reveals/answers/payoffs,
+- semantic timing for components that should follow meaning rather than fixed seconds.
 
-When the profile requires narration, use the repo's local helper rather than a paid provider:
+For speechless work, use wordless Segments, authored Timeline intervals, visual action, and project components where appropriate. Do not invent narration simply because the source has no audio.
 
-```bash
-node scripts/narrate-local.mjs --text-file <text-file> --to <output.wav>
-```
+## Components
 
-Keep narration editorial and short. Use it for a hook, bridge, context, explanation or payoff, not to describe every visible action.
+Use ordinary Hypit components when their behavior fits.
 
-## Editorial quality
+When a relationship needs coordinated layout, state, or motion, create a project component rather than faking it with unrelated generic overlays.
 
-Follow the operation/category minimums in `profile.json`.
+A one-off component is valid production work.
 
-Mini-titles must add meaning and use animation/motion. They are not static stickers.
+## Cost
 
-When text is used:
-- inspect the actual underlying/rendered frame,
-- avoid baked captions/graphics,
-- use explicit high contrast,
-- use stroke/shadow/background protection where needed,
-- respect safe zones and important subjects,
-- keep the visual language coherent.
+Do not use paid generation or speech services unless explicitly authorized.
 
-Dark text on dark imagery is a hard failure.
+Reuse source/local media and local rendering when they serve the Treatment.
 
-## Complete-job behavior
+## Done means watched
 
-The editing agent must:
-1. inspect the source,
-2. design the edit from the profile,
-3. author the Hypit production,
-4. generate local narration when required,
-5. render it,
-6. inspect the actual rendered result,
-7. revise weak output,
-8. leave `output/final.mp4` ready.
+The agent must watch/listen to the actual final encoded MP4.
 
-Do not ask the user to run intermediate commands.
+If the design itself is weak, revise TREATMENT.md.
 
-## Cost/runtime
+If the Treatment is sound but the implementation is weak, fix the owning Source, Recipe, Run, or project component.
 
-Do not call paid media-generation APIs unless explicitly authorized.
-
-Use Codex for authoring and local Hypit/FFmpeg/HyperFrames for inspection/rendering.
-
-Do not replace or simplify the existing HyperFrames compatibility workaround unless a specific runtime failure requires it.
+Do not declare completion until the final output satisfies the Brief and realizes the Treatment.
