@@ -6,10 +6,11 @@
     "project": {"type": "string"},
     "output": {"type": "string"},
     "summary": {"type": "string"},
-    "operationCount": {"type": "integer", "minimum": 0},
-    "qcPassed": {"type": "boolean"},
+    "watchedFinal": {"type": "boolean"},
+    "briefSatisfied": {"type": "boolean"},
+    "treatmentRealized": {"type": "boolean"},
     "warnings": {"type": "array", "items": {"type": "string"}}
   },
-  "required": ["status", "project", "output", "summary", "operationCount", "qcPassed", "warnings"],
+  "required": ["status", "project", "output", "summary", "watchedFinal", "briefSatisfied", "treatmentRealized", "warnings"],
   "additionalProperties": false
 }
