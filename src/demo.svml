@@ -16,7 +16,7 @@
     left="0%" top="0%" right="100%" bottom="100%"/>
   <space:Extent id="image-size" width="720" height="1280"/>
 
-  <media:Image id="hero" src="../assets/images/demo-card.svg" media-type="image/svg+xml"/>
+  <media:Image id="hero" src="../assets/images/demo-card.png"/>
 
   <media-track:Track id="visuals" timeline={program.timeline} canvas={vertical}>
     <media-track:Item id="hero-image"
