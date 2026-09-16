@@ -1,121 +1,93 @@
-# Raeved Clipper creator edit
+# Hypit-native reference edit
 
-Use the installed Hypit Skill. You are the editing agent for **{{PROJECT_NAME}}**.
+Use the installed Hypit Skill as the primary production method.
 
-This is a production editing task, NOT a cloning task. The final result should visibly feel like a human editor added production value.
+Project: **{{PROJECT_NAME}}**
 
-## Fixed job contract
+Reference archive:
+- `{{REFERENCE_DIR}}/source.*`
+- `{{REFERENCE_DIR}}/probe.json`
+- `{{REFERENCE_DIR}}/boundaries.json`
+- `{{REFERENCE_DIR}}/evidence/overview.jpg`
+- `{{REFERENCE_DIR}}/ANALYSIS.md`
+- `{{REFERENCE_DIR}}/TIMELINE.md`
 
-Project: `{{PROJECT_DIR}}`
-
-Read:
-- `{{PROJECT_DIR}}/profile.json` — mandatory edit profile
-- `{{PROJECT_DIR}}/input/source.*`
-- `{{PROJECT_DIR}}/analysis/source-probe.json`
-- `{{PROJECT_DIR}}/analysis/source-boundaries.json`
-- `{{PROJECT_DIR}}/analysis/source-overview.jpg`
+Target production:
+- `{{PRODUCTION_DIR}}/BRIEF.md`
+- `{{PRODUCTION_DIR}}/TREATMENT.md`
+- `{{PRODUCTION_DIR}}/authors/`
+- `{{PRODUCTION_DIR}}/recipes/`
+- `{{PRODUCTION_DIR}}/runs/`
+- `{{PRODUCTION_DIR}}/assets/`
 
 Source duration: {{SOURCE_DURATION}} seconds
 Source has audio: {{SOURCE_HAS_AUDIO}}
 
-Required authored outputs:
-- `{{PROJECT_DIR}}/edit-plan.json` conforming to `schemas/edit-plan.schema.json`
-- `{{PROJECT_DIR}}/production/main.svml`
-- `{{PROJECT_DIR}}/production/main.svrun`
-- any needed `.svs`, assets, or local components under `production/`
-
-Required final outputs:
+Final viewing deliverable:
 - `{{PROJECT_DIR}}/output/final.mp4`
-- `{{PROJECT_DIR}}/qc/final-overview.jpg`
 
-## Follow the profile, not a generic minimum
+## Work the way Hypit is structured
 
-The job's `profile.json` defines the required editing intensity and signature.
+Do not follow a checklist of titles, zooms, effects, or narration.
 
-For the default creator profile, that means the finished piece should contain a restrained but clearly visible editorial layer, including:
-- multiple short animated mini-titles or callouts,
-- multiple purposeful motion accents such as punch-ins, reframes, animated title entry/exit, or content-driven transitions,
-- stronger pacing decisions,
-- narration when required by the profile.
+First understand the reference as Hypit expects:
+- watch the full video,
+- inspect frames/ranges at whatever density is useful,
+- update `ANALYSIS.md` with the whole-piece model,
+- update `TIMELINE.md` with time-locatable behavior and what each change accomplishes.
 
-Do not satisfy these mechanically. Each signature element must clarify, structure, emphasize, or improve the source.
+Then read `BRIEF.md` and write `TREATMENT.md` as the director's creative answer.
 
-## Mini-titles
+Let the Treatment decide the actual systems the target needs: Performance, Media/B-roll, Caption, Typography, MG, Effects, Sound, narration, project components, or restraint. Nothing is mandatory merely to make the edit look busy.
 
-Mini-titles are short editorial beats, usually 1–6 words. Use them for section labels, context, hook/reveal emphasis, or transitions between ideas.
+## Semantic authoring
 
-They must:
-- add meaning instead of restating obvious baked text,
-- use `typography-track` or another appropriate native Hypit text system,
-- animate in/out or otherwise have purposeful motion,
-- use strong contrast protection,
-- avoid important subjects and baked captions,
-- look visually consistent across the piece.
+Use Hypit's strong production prior: give semantics to the timeline rather than turning seconds into a pile of effects.
 
-For a ~30–40 second video, a few well-spaced mini-titles are usually more effective than constant text.
+Where speech or narration exists or is created:
+- keep one formal `<script>` in Author Source,
+- use Segments for performable passages,
+- use Selections for meaningful spans such as explanations/comparisons,
+- use Moments for events such as answers/reveals/payoffs,
+- attach picture, Caption, Typography, MG, Effect and Audio behavior to those meanings where appropriate.
 
-## Narration
+Where the reference is speechless, use wordless Segments, authored Timeline intervals, visual actions and project components as appropriate. Do not invent narration just because the source is silent. Add narration only if the Treatment genuinely benefits from it.
 
-Read the profile's narration rules.
+A title should appear because it serves an idea. A reveal should land because it answers something. B-roll should cover the explanation it supports. A sound should reinforce a handoff or payoff. Motion should express a relationship, not satisfy an effect quota.
 
-If narration is required or clearly helpful, write a short narration script under:
-`{{PROJECT_DIR}}/production/narration.txt`
+## Components
 
-For zero-cost local narration on this Mac, generate the audio with:
+Use existing Hypit components when their behavior fits.
 
-`node scripts/narrate-local.mjs --text-file {{PROJECT_DIR}}/production/narration.txt --to {{PROJECT_DIR}}/production/narration.wav`
+When a relationship needs coordinated layout/state/motion that ordinary peer Tracks do not express well, create a project component. A one-off scene is valid production work. Keep component boundaries around shared behavior rather than forcing everything into generic overlays.
 
-Then author that WAV into Hypit using native media normalization + audio track/sound composition. Keep narration concise: hook, bridge, explanation, or payoff. Do not describe what the viewer can already plainly see.
+Use `hypit vocabulary` and the Hypit Skill references for installed syntax. Do not invent package APIs.
 
-If the source already has useful audio, preserve it and only add narration where it genuinely improves the edit.
+## Reference versus target
 
-Do not use a paid speech provider.
+Reference source time is evidence, not the target's editing clock.
 
-## Use Hypit as the editor
+Preserve useful expressive relationships, but redesign forms that do not fit the target. The target Timeline and components should express the Treatment.
 
-Do not reduce Hypit to a renderer for pre-cut slices.
+Reuse the supplied source material when it serves the production. Do not create a faithful clone first.
 
-Use native capabilities where appropriate:
-- `media:Transform` for trim/retime,
-- `media-track` + Frames/appearance/motion for crop, reframe, punch-ins, overlays and B-roll,
-- `typography-track` for animated titles/callouts,
-- `caption-fine` for timed captions when justified,
-- audio/sound tracks for source audio, local narration, music or SFX when locally available,
-- installed effects/transitions when they improve the edit,
-- Film/Render for final composition.
+## Cost
 
-Use `hypit vocabulary` to confirm installed syntax. Do not invent components.
+Do not use paid generation or speech services unless explicitly authorized.
 
-## What EDITED means
+Local tools, existing media, project components, HyperFrames rendering, and zero-cost local processing are allowed. A local narration tool may be used only if narration belongs in the Treatment and its actual result sounds suitable.
 
-The result must make the required number of meaningful operations/categories from `profile.json`.
+## Finish the full production in this run
 
-It is NOT acceptable if it is:
-- the original split and rejoined,
-- effectively identical timing/framing with cosmetic text,
-- a re-encode with minor decoration,
-- random effects,
-- mini-titles added as static stickers,
-- narration pasted over the entire video without editorial purpose.
+1. Understand the full reference and update its Analysis/Timeline.
+2. Write a specific Treatment from the Brief.
+3. Author the production under `authors/`, `recipes/`, and `runs/`.
+4. Use Script/semantic time and project components when they make the relationships more robust.
+5. Plan/check the intended Run and fix authoring errors.
+6. Render locally and export the final video to `{{PROJECT_DIR}}/output/final.mp4`.
+7. Watch/listen to the actual final deliverable, not only the source files or plan.
+8. Compare it against BRIEF.md and TREATMENT.md.
+9. If the design itself is weak, revise Treatment. If the design is sound but the implementation is weak, repair the owning Source/Recipe/component.
+10. Render and review again until the delivered MP4 realizes the Treatment convincingly.
 
-## Text quality is a hard gate
-
-Before adding text, inspect the underlying frames and avoid baked captions/graphics and important subjects.
-
-Any authored text must be readable on the actual rendered background. Use explicit fill and robust contrast protection such as stroke, shadow, and/or a translucent background/pill. Never accept dark-on-dark text. Respect safe areas.
-
-## Complete the entire job in this one run
-
-1. Inspect the source and evidence; make more local Hypit evidence if needed.
-2. Read `profile.json` and design the edit around its signature requirements.
-3. Write `edit-plan.json`, including explicit mini-title, motion-accent, and narration plans.
-4. Author the Hypit production.
-5. Generate local narration when required.
-6. Run Hypit plan/check as needed and fix all errors.
-7. Render `main.svrun` locally and export `final.video` to `{{PROJECT_DIR}}/output/final.mp4`.
-8. Generate `{{PROJECT_DIR}}/qc/final-overview.jpg` from the ACTUAL final render.
-9. Inspect the actual render for title animation/readability, narration timing/mix, framing, pacing, transitions/effects, and whether the edit feels visibly authored.
-10. If it still feels merely "edited on paper," revise and render again.
-11. Finish only when the actual MP4 passes visual/editorial review.
-
-Do not ask the user to run intermediate commands and do not stop after writing source files.
+Do not ask the user to run intermediate commands. Done means the final encoded file has been watched and judged against the Brief and Treatment.
