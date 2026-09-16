@@ -34,14 +34,16 @@ export async function loadEditJob(name) {
     throw new Error(`Edit job not found: ${name}. Run npm run edit -- <video> [name] first.`);
   }
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  if (manifest?.format !== "raeved.edit-job@1" || typeof manifest.input !== "string") {
-    throw new Error(`Invalid edit job manifest: ${manifestPath}`);
+  if (manifest?.format !== "raeved.hypit-edit-job@2" || typeof manifest.reference !== "string") {
+    throw new Error(`Invalid or legacy edit job manifest: ${manifestPath}. Recreate with --force.`);
   }
   return {
     name: normalizeName(name),
     directory,
     manifest,
-    input: resolve(projectRoot, manifest.input),
+    reference: resolve(projectRoot, manifest.reference),
+    production: resolve(projectRoot, manifest.production),
+    output: resolve(projectRoot, manifest.output),
   };
 }
 
