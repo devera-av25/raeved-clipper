@@ -45,10 +45,15 @@ const input = resolve(dirs.input, `source${extension}`);
 await copyFile(source, input);
 const rel = (path) => relative(projectRoot, path).split("\\").join("/");
 
+const profile = JSON.parse(await readFile(resolve(projectRoot, "config", "edit-profile.json"), "utf8"));
+const profilePath = resolve(directory, "profile.json");
+await writeFile(profilePath, JSON.stringify(profile, null, 2) + "\n", "utf8");
+
 const manifest = {
   format: "raeved.edit-job@1",
   name,
   input: rel(input),
+  profile: rel(profilePath),
   output: rel(resolve(dirs.output, "final.mp4")),
   productionRun: rel(resolve(dirs.production, "main.svrun")),
   editPlan: rel(resolve(directory, "edit-plan.json")),
@@ -81,7 +86,7 @@ const prompt = template
   .replaceAll("{{SOURCE_HAS_AUDIO}}", String(Boolean(probe.hasAudio)));
 await writeFile(resolve(dirs.agent, "prompt.md"), prompt, "utf8");
 
-console.log("\n[2/4] Running Codex + Hypit editing pipeline");
+console.log(`\n[2/4] Running Codex + Hypit creator edit (${profile.name})`);
 await new Promise((resolvePromise, reject) => {
   const child = spawn("codex", [
     "exec",
@@ -96,7 +101,7 @@ await new Promise((resolvePromise, reject) => {
   child.stdin.end(prompt);
 });
 
-console.log("\n[3/4] Validating production artifacts and final render");
+console.log("\n[3/4] Validating production artifacts, editorial signature and final render");
 runCommand("node", ["scripts/edit-validate.mjs", name]);
 
 console.log("\n[4/4] Complete");
