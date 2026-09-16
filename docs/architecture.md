@@ -2,75 +2,80 @@
 
 ## Product direction
 
-Raeved Clipper is a reference-first editing and repurposing workflow.
+Raeved Clipper has one product output: a polished edited video.
 
-    existing/reference video
-              |
-              v
-       local inspection
-       + Codex/Hypit Skill
-              |
-              v
-       reusable edit model
-       ANALYSIS + TIMELINE
-              |
-              v
-       reconstruction baseline
-       production/clone.*
-              |
-       +------+----------------+
-       |                       |
-       v                       v
- creative edited         independently
- variant                 edited clips
- production/edited.*     production/clips/*
+It does not spend an agent pass reproducing the source as a faithful clone.
 
-The baseline clone verifies that the source was understood. It is not the primary deliverable.
+```text
+source video
+  |
+  | deterministic local inspection
+  v
+analysis evidence
+  |
+  | one Codex non-interactive run
+  v
+edit plan + Hypit production
+  |
+  | native Hypit edit graph
+  v
+local render
+  |
+  | actual rendered-frame QC
+  v
+revision if needed
+  |
+  v
+validated final.mp4
+```
 
-## Stage 1: inspect and understand
+## Responsibility boundary
 
-Hypit's local media tools provide deterministic evidence:
-- duration/dimensions/frame rate/audio presence,
-- visual-change candidates,
-- time-labeled frame grids,
-- focused cuts/frames,
-- optional timed transcription.
+### Node orchestrator
 
-Codex/Hypit Skill converts that evidence plus full-video review into `ANALYSIS.md` and `TIMELINE.md`.
+Owns:
+- canonical directories,
+- manifest/schema,
+- source admission,
+- deterministic probe/boundary/overview evidence,
+- Codex invocation,
+- post-run validation.
 
-## Stage 2: reconstruction baseline
+It does not make semantic editing decisions.
 
-Build `production/clone.svml` / `clone.svrun`.
+### Codex editing agent
 
-This stage answers: did we understand the source well enough to address it as an editable production?
+Owns:
+- interpreting the source,
+- deciding what to change,
+- authoring native Hypit edits,
+- local rendering,
+- rendered-output inspection,
+- revision when quality is weak.
 
-It may preserve the source closely. That is acceptable only for the baseline.
+### Hypit
 
-## Stage 3: creative edited variant
+Owns the audiovisual edit graph:
+- media transforms,
+- timeline/media tracks,
+- spatial framing,
+- typography/captions,
+- sound/audio tracks,
+- effects/components,
+- Film composition,
+- render output.
 
-Build `EDIT_PLAN.md`, `production/edited.svml` and `production/edited.svrun`.
+## Quality gates
 
-This stage must deliberately change the edit where useful: pacing, structure, framing, text/graphics, transitions/effects, sound or other presentation choices.
+A job cannot pass merely because an MP4 exists.
 
-A same-timing reassembly is not a creative edit.
+Validation checks:
+- `raeved.edit-plan@1`,
+- at least three edit operations,
+- at least two editorial categories,
+- at least two native Hypit editing families,
+- explicit contrast protection whenever authored text is present,
+- valid rendered video,
+- completed agent visual QC.
 
-## Stage 4: multiple edited clips
-
-Select source evidence ranges in `clips.json`, explain their standalone value in `CLIPS.md`, then author independent productions under `production/clips/`.
-
-Each final clip is a new edit. Source range extraction is only a review aid.
-
-## Execution
-
-Planning validates the authored Hypit Run.
-
-Rendering now exports the result automatically:
-- clone -> `outputs/clone.mp4`
-- edited variant -> `outputs/edited.mp4`
-- clips -> `outputs/clips/<id>.mp4`
-
-## Cost boundary
-
-Inspection/rendering default to local Hypit/FFmpeg/HyperFrames.
-
-Codex or another installed coding agent performs semantic interpretation and authors the Hypit project. Paid media/model services remain explicit opt-ins only.
+The agent also reviews the rendered frame grid and must revise unreadable text, poor placement, broken crops, weak pacing, or a near-copy result before finishing.
