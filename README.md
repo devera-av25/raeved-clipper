@@ -82,9 +82,15 @@ The pinned version for Hypit 0.1.10 is hyperframes 0.7.101.
 
 ## Hypit 0.1.10 local-render compatibility
 
-Hypit 0.1.10 ships its internal `@hypit/*` package folders inside `node_modules/@hypit/hypit/packages`, while the local HyperFrames child process still resolves some of them by workspace package name. This project runs `scripts/link-hypit-internals.mjs` during `npm install` to expose those already-shipped folders under `node_modules/@hypit/*`.
+Hypit 0.1.10 spawns child processes for local HyperFrames rendering that do not inherit the parent CLI's custom module resolution hooks. As a result, the child worker needs:
+- internal `@hypit/*` package folders (shipped inside `node_modules/@hypit/hypit/packages`)
+- machine-installed `@hyperframes/*` packages (like `@hyperframes/engine`, prepared in Hypit's host package cache)
 
-If a render reports `ERR_MODULE_NOT_FOUND` for an internal `@hypit/*` package, run:
+to be resolvable in `node_modules`.
+
+This project runs `scripts/link-hypit-internals.mjs` during `npm install` and `npm run prepare:hyperframes` to expose both `@hypit/*` and `@hyperframes/*` under `node_modules`.
+
+If a render reports `ERR_MODULE_NOT_FOUND` for an internal `@hypit/*` or `@hyperframes/*` package, run:
 
     npm run link:hypit-internals
     npm run render:demo

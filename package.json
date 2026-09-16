@@ -10,7 +10,7 @@
     "check": "hypit check src/demo.svml --workspace .",
     "plan": "hypit plan src/demo.svrun --workspace . --runtime ./hypit.runtime.json",
     "render:demo": "hypit build src/demo.svrun --workspace . --runtime ./hypit.runtime.json --follow",
-    "prepare:hyperframes": "hypit packages install hyperframes@0.7.101",
+    "prepare:hyperframes": "hypit packages install hyperframes@0.7.101 && node scripts/link-hypit-internals.mjs",
     "programs:up": "hypit programs up --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "doctor": "hypit doctor --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "link:hypit-internals": "node scripts/link-hypit-internals.mjs",
