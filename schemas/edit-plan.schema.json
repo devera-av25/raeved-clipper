@@ -7,7 +7,8 @@
     "sourceSummary": {"type": "string", "minLength": 1},
     "strategy": {"type": "string", "minLength": 1},
     "operations": {
-      "type": "array", "minItems": 3,
+      "type": "array",
+      "minItems": 3,
       "items": {
         "type": "object",
         "properties": {
@@ -20,17 +21,83 @@
         "additionalProperties": false
       }
     },
+    "signatureElements": {
+      "type": "object",
+      "properties": {
+        "miniTitles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {"type": "string", "minLength": 1},
+              "purpose": {"type": "string", "minLength": 1},
+              "timing": {"type": "string", "minLength": 1},
+              "animation": {"type": "string", "minLength": 1}
+            },
+            "required": ["text", "purpose", "timing", "animation"],
+            "additionalProperties": false
+          }
+        },
+        "motionAccents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {"type": "string", "minLength": 1},
+              "purpose": {"type": "string", "minLength": 1},
+              "timing": {"type": "string", "minLength": 1}
+            },
+            "required": ["type", "purpose", "timing"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["miniTitles", "motionAccents"],
+      "additionalProperties": false
+    },
+    "narration": {
+      "type": "object",
+      "properties": {
+        "used": {"type": "boolean"},
+        "engine": {"type": "string"},
+        "purpose": {"type": "string"},
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {"type": "string", "minLength": 1},
+              "purpose": {"type": "string", "minLength": 1},
+              "timing": {"type": "string", "minLength": 1}
+            },
+            "required": ["text", "purpose", "timing"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["used", "engine", "purpose", "lines"],
+      "additionalProperties": false
+    },
     "textPolicy": {
       "type": "object",
-      "properties": {"used": {"type": "boolean"}, "reason": {"type": "string"}, "contrastStrategy": {"type": "string"}},
-      "required": ["used", "reason", "contrastStrategy"], "additionalProperties": false
+      "properties": {
+        "used": {"type": "boolean"},
+        "reason": {"type": "string"},
+        "contrastStrategy": {"type": "string"}
+      },
+      "required": ["used", "reason", "contrastStrategy"],
+      "additionalProperties": false
     },
     "audioPolicy": {
       "type": "object",
-      "properties": {"sourceHasAudio": {"type": "boolean"}, "strategy": {"type": "string"}},
-      "required": ["sourceHasAudio", "strategy"], "additionalProperties": false
+      "properties": {
+        "sourceHasAudio": {"type": "boolean"},
+        "strategy": {"type": "string"}
+      },
+      "required": ["sourceHasAudio", "strategy"],
+      "additionalProperties": false
     }
   },
-  "required": ["format", "objective", "sourceSummary", "strategy", "operations", "textPolicy", "audioPolicy"],
+  "required": ["format", "objective", "sourceSummary", "strategy", "operations", "signatureElements", "narration", "textPolicy", "audioPolicy"],
   "additionalProperties": false
 }
