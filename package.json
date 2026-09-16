@@ -7,7 +7,6 @@
   "scripts": {
     "edit": "node scripts/edit-pipeline.mjs",
     "edit:validate": "node scripts/edit-validate.mjs",
-    "narrate:local": "node scripts/narrate-local.mjs",
     "prepare:hyperframes": "hypit packages install hyperframes@0.7.101 && node scripts/link-hypit-internals.mjs",
     "programs:up": "hypit programs up --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "doctor": "hypit doctor --endpoint hyperframes.local --runtime ./hypit.runtime.json",
