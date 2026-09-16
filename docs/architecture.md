@@ -2,14 +2,12 @@
 
 ## Product direction
 
-Raeved Clipper is a reference-first cloning and repurposing workflow.
-
-Its target is not "prompt -> generated short". Its target is:
+Raeved Clipper is a reference-first editing and repurposing workflow.
 
     existing/reference video
               |
               v
-       Hypit local inspection
+       local inspection
        + Codex/Hypit Skill
               |
               v
@@ -17,68 +15,62 @@ Its target is not "prompt -> generated short". Its target is:
        ANALYSIS + TIMELINE
               |
               v
-      editable Hypit production
+       reconstruction baseline
+       production/clone.*
               |
-       +------+------+
-       |             |
-       v             v
-    edited       multiple
-    variant       clips
+       +------+----------------+
+       |                       |
+       v                       v
+ creative edited         independently
+ variant                 edited clips
+ production/edited.*     production/clips/*
 
-## Clone stages
+The baseline clone verifies that the source was understood. It is not the primary deliverable.
 
-### 1. Admit the reference
+## Stage 1: inspect and understand
 
-Reference media stays local under `projects/<name>/reference/`.
-
-### 2. Generate deterministic evidence
-
-Use Hypit's local media tools for:
-- probe metadata,
+Hypit's local media tools provide deterministic evidence:
+- duration/dimensions/frame rate/audio presence,
 - visual-change candidates,
 - time-labeled frame grids,
-- focused frame/cut evidence,
+- focused cuts/frames,
 - optional timed transcription.
 
-These tools provide evidence. They do not decide which moments are editorially meaningful.
+Codex/Hypit Skill converts that evidence plus full-video review into `ANALYSIS.md` and `TIMELINE.md`.
 
-### 3. Build the edit model
+## Stage 2: reconstruction baseline
 
-Codex/Hypit Skill watches the source and records:
-- whole-piece structure in `ANALYSIS.md`,
-- time-locatable behavior in `TIMELINE.md`,
-- candidate standalone passages in `CLIPS.md` / `clips.json`.
+Build `production/clone.svml` / `clone.svrun`.
 
-Every important edit should record both its source time and its purpose.
+This stage answers: did we understand the source well enough to address it as an editable production?
 
-### 4. Reconstruct the faithful clone
+It may preserve the source closely. That is acceptable only for the baseline.
 
-The production under `production/` recreates the reference as editable Hypit Source, Recipes and Runs.
+## Stage 3: creative edited variant
 
-The first render should preserve the reference's meaningful cut, caption, B-roll, motion, graphic and sound relationships closely enough to prove that the clone is genuinely editable.
+Build `EDIT_PLAN.md`, `production/edited.svml` and `production/edited.svrun`.
 
-### 5. Produce variants
+This stage must deliberately change the edit where useful: pacing, structure, framing, text/graphics, transitions/effects, sound or other presentation choices.
 
-Change aspect, pacing, captions, graphics, music, B-roll, branding or source material from the editable production rather than re-analyzing the video.
+A same-timing reassembly is not a creative edit.
 
-### 6. Produce multiple clips
+## Stage 4: multiple edited clips
 
-Clip selection and clip editing are separate.
+Select source evidence ranges in `clips.json`, explain their standalone value in `CLIPS.md`, then author independent productions under `production/clips/`.
 
-A candidate range identifies a useful source passage. The final clip is a new composition that can reframe, tighten pauses, add a hook, change captions, introduce B-roll, add zooms/effects and create an ending suited to Shorts/Reels/TikTok.
+Each final clip is a new edit. Source range extraction is only a review aid.
+
+## Execution
+
+Planning validates the authored Hypit Run.
+
+Rendering now exports the result automatically:
+- clone -> `outputs/clone.mp4`
+- edited variant -> `outputs/edited.mp4`
+- clips -> `outputs/clips/<id>.mp4`
 
 ## Cost boundary
 
-The default repository uses local Hypit/FFmpeg/HyperFrames inspection and rendering.
+Inspection/rendering default to local Hypit/FFmpeg/HyperFrames.
 
-Codex can interpret the reference and author the production through the Hypit Skill. Paid generation services are optional and must be explicitly chosen. There is no automatic paid fallback.
-
-## Current milestone
-
-One real reference video must successfully produce:
-
-1. inspection evidence,
-2. durable analysis/timeline,
-3. an editable faithful Hypit clone,
-4. one intentionally edited variant,
-5. two or more independently edited clips.
+Codex or another installed coding agent performs semantic interpretation and authors the Hypit project. Paid media/model services remain explicit opt-ins only.

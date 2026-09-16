@@ -1,28 +1,50 @@
-# Clone projects
+# Clone/edit projects
 
-Local clone projects live here.
+Each project progresses through three authored stages:
 
-Create one with:
+1. reconstruction baseline,
+2. creative edited variant,
+3. multiple independently edited clips.
 
-    npm run clone:init -- /absolute/path/to/reference.mp4 first-clone
-    npm run clone:inspect -- first-clone
+Example:
 
-A project keeps lightweight, reusable production knowledge in Git while heavy media stays local:
-
-    projects/first-clone/
+    projects/my-project/
       project.json
-      reference/source.mp4        # ignored
+      reference/source.mp4             # ignored
+      evidence/                        # ignored
       analysis/
         probe.json
         boundaries.json
-        transcript.json           # optional
         INSPECTION.md
         ANALYSIS.md
         TIMELINE.md
-      evidence/                   # ignored
+      tasks/
+        01_RECONSTRUCT.md
+        02_EDIT_VARIANT.md
+        03_CREATE_CLIPS.md
+      EDIT_PLAN.md
       CLIPS.md
       clips.json
-      production/                 # editable Hypit source; tracked
-      outputs/                    # ignored
+      production/
+        clone.svml
+        clone.svrun
+        edited.svml
+        edited.svrun
+        clips/
+          clip-01.svml
+          clip-01.svrun
+      outputs/                         # ignored
+        clone.mp4
+        edited.mp4
+        clips/
+          clip-01.mp4
 
-The reference is evidence. Reconstruct why edits happen, then reuse those relationships for variants and clips.
+The baseline clone validates understanding. The edited variant and independently edited clips are the actual repurposing deliverables.
+
+Prepare task files for an existing project:
+
+    npm run workflow:prepare -- my-project
+
+Check progress:
+
+    npm run workflow:status -- my-project

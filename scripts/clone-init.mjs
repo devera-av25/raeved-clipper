@@ -1,6 +1,6 @@
 import { copyFile, mkdir, stat, writeFile } from "node:fs/promises";
 import { basename, extname, relative, resolve } from "node:path";
-import { exists, normalizeProjectName, projectDirectory, projectRoot } from "./clone-utils.mjs";
+import { exists, normalizeProjectName, projectDirectory, projectRoot } from "./clone-utils.mjs";\nimport { writeWorkflowTasks } from "./workflow-tasks.mjs";
 
 const [sourceArg, nameArg] = process.argv.slice(2);
 if (!sourceArg) {
@@ -117,7 +117,7 @@ console.log(`Initialized clone project: ${name}`);
 console.log(`Reference: ${rel(target)}`);
 console.log("");
 console.log("Next:");
-console.log(`  npm run clone:inspect -- ${name}`);
+console.log(`  npm run clone:inspect -- ${name}`);\nconsole.log(`  npm run workflow:status -- ${name}`);
 console.log("");
 console.log("Optional speech timing once transcription is configured:");
 console.log(`  npm run clone:transcribe -- ${name} en`);
