@@ -31,80 +31,104 @@ else if (await stat(directory).catch(() => null)) {
   throw new Error(`Project already exists: projects/${name}. Use another name or add --force.`);
 }
 
-const dirs = {
-  input: resolve(directory, "input"),
-  analysis: resolve(directory, "analysis"),
-  production: resolve(directory, "production"),
-  qc: resolve(directory, "qc"),
-  output: resolve(directory, "output"),
-  agent: resolve(directory, "agent"),
-};
-await Promise.all(Object.values(dirs).map((dir) => mkdir(dir, { recursive: true })));
+const referenceDir = resolve(directory, "references", "source");
+const evidenceDir = resolve(referenceDir, "evidence");
+const productionDir = resolve(directory, "productions", "main");
+const authorsDir = resolve(productionDir, "authors");
+const recipesDir = resolve(productionDir, "recipes");
+const runsDir = resolve(productionDir, "runs");
+const assetsDir = resolve(productionDir, "assets");
+const outputDir = resolve(directory, "output");
+const agentDir = resolve(directory, "agent");
 
-const input = resolve(dirs.input, `source${extension}`);
-await copyFile(source, input);
+await Promise.all([
+  referenceDir, evidenceDir, productionDir, authorsDir, recipesDir, runsDir, assetsDir, outputDir, agentDir,
+].map((dir) => mkdir(dir, { recursive: true })));
+
+const reference = resolve(referenceDir, `source${extension}`);
+await copyFile(source, reference);
 const rel = (path) => relative(projectRoot, path).split("\\").join("/");
 
-const profile = JSON.parse(await readFile(resolve(projectRoot, "config", "edit-profile.json"), "utf8"));
-const profilePath = resolve(directory, "profile.json");
-await writeFile(profilePath, JSON.stringify(profile, null, 2) + "\n", "utf8");
+const brief = `# Brief
+
+Create a polished, genuinely edited version of the supplied reference video.
+
+The result should feel directed and intentionally made, not procedurally decorated. Preserve the reference's truthful content and useful source material, but let the creative treatment decide what should be tightened, reframed, emphasized, covered, revealed, captioned, scored, narrated, or left alone.
+
+Use Hypit's native semantic authoring model. Prefer meaning-driven relationships over fixed effect counts or mandatory editing gestures.
+
+Do not use paid media-generation or speech services unless explicitly authorized. Local/reused media and local rendering are allowed.
+
+Deliver a publishable final MP4 while preserving the editable Hypit production.
+`;
+
+await Promise.all([
+  writeFile(resolve(referenceDir, "ANALYSIS.md"), "# Reference analysis\n\nTo be developed by the Hypit editing agent.\n", "utf8"),
+  writeFile(resolve(referenceDir, "TIMELINE.md"), "# Reference timeline\n\nTo be developed by the Hypit editing agent.\n", "utf8"),
+  writeFile(resolve(productionDir, "BRIEF.md"), brief, "utf8"),
+  writeFile(resolve(productionDir, "TREATMENT.md"), "# Treatment\n\nTo be developed from the Brief and reference understanding.\n", "utf8"),
+]);
 
 const manifest = {
-  format: "raeved.edit-job@1",
+  format: "raeved.hypit-edit-job@2",
   name,
-  input: rel(input),
-  profile: rel(profilePath),
-  output: rel(resolve(dirs.output, "final.mp4")),
-  productionRun: rel(resolve(dirs.production, "main.svrun")),
-  editPlan: rel(resolve(directory, "edit-plan.json")),
+  reference: rel(reference),
+  referenceRoot: rel(referenceDir),
+  production: rel(productionDir),
+  output: rel(resolve(outputDir, "final.mp4")),
   createdAt: new Date().toISOString(),
 };
 await writeFile(resolve(directory, "job.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
-console.log(`\n[1/4] Inspecting source: ${name}`);
+console.log(`\n[1/4] Building reference evidence: ${name}`);
 runCommand("codex", ["--version"], { capture: true });
 runCommand("hypit", ["--version"], { capture: true });
 runCommand("ffmpeg", ["-version"], { capture: true });
 
-const sourceRel = rel(input);
-const probe = JSON.parse(runHypit(["media", "probe", sourceRel, "--json"], { capture: true }));
-await writeFile(resolve(dirs.analysis, "source-probe.json"), JSON.stringify(probe, null, 2) + "\n", "utf8");
-const boundaries = JSON.parse(runHypit(["media", "boundaries", sourceRel, "--json"], { capture: true }));
-await writeFile(resolve(dirs.analysis, "source-boundaries.json"), JSON.stringify(boundaries, null, 2) + "\n", "utf8");
+const refRel = rel(reference);
+const probe = JSON.parse(runHypit(["media", "probe", refRel, "--json"], { capture: true }));
+await writeFile(resolve(referenceDir, "probe.json"), JSON.stringify(probe, null, 2) + "\n", "utf8");
+
+const boundaries = JSON.parse(runHypit(["media", "boundaries", refRel, "--json"], { capture: true }));
+await writeFile(resolve(referenceDir, "boundaries.json"), JSON.stringify(boundaries, null, 2) + "\n", "utf8");
+
 runHypit([
-  "media", "tile", sourceRel,
+  "media", "tile", refRel,
   "--start", "0", "--end", String(probe.duration),
   "--frames", "16", "--columns", "4", "--cell", "360",
-  "--to", rel(resolve(dirs.analysis, "source-overview.jpg")),
+  "--to", rel(resolve(evidenceDir, "overview.jpg")),
 ]);
 
 const template = await readFile(resolve(projectRoot, "prompts", "edit-agent.md"), "utf8");
 const prompt = template
   .replaceAll("{{PROJECT_NAME}}", name)
   .replaceAll("{{PROJECT_DIR}}", `projects/${name}`)
+  .replaceAll("{{REFERENCE_DIR}}", `projects/${name}/references/source`)
+  .replaceAll("{{PRODUCTION_DIR}}", `projects/${name}/productions/main`)
   .replaceAll("{{SOURCE_DURATION}}", String(probe.duration))
   .replaceAll("{{SOURCE_HAS_AUDIO}}", String(Boolean(probe.hasAudio)));
-await writeFile(resolve(dirs.agent, "prompt.md"), prompt, "utf8");
+await writeFile(resolve(agentDir, "prompt.md"), prompt, "utf8");
 
-console.log(`\n[2/4] Running Codex + Hypit creator edit (${profile.name})`);
+console.log("\n[2/4] Running Hypit-native editing agent");
 await new Promise((resolvePromise, reject) => {
   const child = spawn("codex", [
     "exec",
     "--sandbox", "workspace-write",
     "--ephemeral",
     "--output-schema", "schemas/edit-agent-result.schema.json",
-    "-o", rel(resolve(dirs.agent, "result.json")),
+    "-o", rel(resolve(agentDir, "result.json")),
     "-",
   ], { cwd: projectRoot, env: process.env, stdio: ["pipe", "inherit", "inherit"] });
+
   child.on("error", reject);
   child.on("close", (code) => code === 0 ? resolvePromise() : reject(new Error(`codex exec failed with exit code ${code}`)));
   child.stdin.end(prompt);
 });
 
-console.log("\n[3/4] Validating production artifacts, editorial signature and final render");
+console.log("\n[3/4] Validating Hypit production and watched deliverable");
 runCommand("node", ["scripts/edit-validate.mjs", name]);
 
 console.log("\n[4/4] Complete");
 console.log(`Final video: projects/${name}/output/final.mp4`);
-console.log(`Edit plan:   projects/${name}/edit-plan.json`);
-console.log(`QC report:   projects/${name}/qc/report.json`);
+console.log(`Brief:       projects/${name}/productions/main/BRIEF.md`);
+console.log(`Treatment:   projects/${name}/productions/main/TREATMENT.md`);
