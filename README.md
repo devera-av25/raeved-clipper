@@ -29,7 +29,7 @@ This first version intentionally starts small:
     npm run plan
     npm run render:demo
 
-The demo source is in src/demo.svml. Replace assets/images/demo-card.svg with a real portrait image once the local render works.
+The demo source is in src/demo.svml. Replace assets/images/demo-card.png with a real portrait image once the local render works.
 
 ## Project layout
 
