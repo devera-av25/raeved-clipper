@@ -2,98 +2,87 @@
 
 ## Product goal
 
-Raeved Clipper turns an existing/reference video into a reusable editing model and then uses that model to create new edited outputs.
+Raeved Clipper produces an edited video from an existing video.
 
-The faithful clone is only an intermediate validation artifact. The actual deliverables are:
+The primary deliverable is the edited output. Do not create a faithful clone as a required intermediate artifact.
 
-1. a meaningfully edited variant, and
-2. multiple independently edited clips when the source genuinely supports them.
+Normal usage:
 
-Do not stop after reconstructing the original.
+```bash
+npm run edit -- <video-path> [project-name]
+```
 
-## Cost and runtime rules
+Do not reintroduce a manual prompt-by-prompt workflow.
 
-1. Do not add or call a paid model API unless the user explicitly asks for it.
-2. Prefer Hypit local providers for rendering/media work.
-3. Do not replace or simplify the existing local HyperFrames compatibility fix unless a specific failure requires it.
-4. Reuse, trim, crop, reframe and restyle supplied/reference media before considering generation.
-5. No automatic paid fallback.
+## Canonical project layout
 
-## Reference understanding
+Every job must use:
 
-Treat the video as evidence, not a timestamp template.
+```text
+projects/<name>/
+  job.json
+  input/source.<ext>
+  analysis/
+  edit-plan.json
+  production/main.svml
+  production/main.svrun
+  qc/
+  output/final.mp4
+  agent/
+```
 
-Record both:
-- what happened at source time, and
-- what editorial purpose it served.
+Do not invent parallel input/output folders.
 
-Prefer "show proof while the claim is explained" over only "B-roll starts at 5.2s".
+## Hypit editing requirement
 
-Preserve useful relationships such as hooks, reveals, comparisons, payoffs, text emphasis, cuts, zooms, overlays, music and sound cues.
+Hypit is the editing system, not only the renderer.
 
-## Required three-stage workflow
+Use native Hypit capabilities where appropriate:
+- media transforms for trim/retime,
+- media tracks + Frames for crop/reframe/punch-ins/B-roll/overlays,
+- typography/caption tracks for authored readable text,
+- audio/sound tracks when audio exists,
+- effects/transitions when useful,
+- Film/Render for final composition.
 
-### Stage 1 - Reconstruction baseline
+Use installed vocabulary rather than inventing syntax.
 
-Follow `tasks/01_RECONSTRUCT.md`.
+A source split into multiple pieces and rejoined with the same presentation is not an edited deliverable.
 
-Required baseline:
-- `analysis/ANALYSIS.md`
-- `analysis/TIMELINE.md`
-- `production/clone.svrun`
+## Editorial quality
 
-The clone exists to verify understanding. It is not the finished editing task.
+The structured edit plan must contain at least three meaningful operations across at least two categories.
 
-### Stage 2 - Creative edited variant
+Operations must have editorial purpose. Do not add effects merely to satisfy counts.
 
-Follow `tasks/02_EDIT_VARIANT.md`.
+Text is optional. Bad text is worse than no text.
 
-Required:
-- `EDIT_PLAN.md`
-- `production/edited.svml`
-- `production/edited.svrun`
+When text is used:
+- inspect the actual underlying/rendered frame,
+- avoid baked captions/graphics,
+- use explicit high contrast,
+- use stroke/shadow/background protection where needed,
+- respect safe zones and important subjects,
+- keep the visual language coherent with the source.
 
-The edited variant must make meaningful editorial changes. Reassembling the original shots with the same timing/framing is explicitly insufficient.
+Dark text on dark imagery is a hard failure.
 
-### Stage 3 - Multiple edited clips
+## Complete-job behavior
 
-Follow `tasks/03_CREATE_CLIPS.md`.
+The editing agent must:
+1. inspect the source,
+2. author the edit,
+3. render it,
+4. inspect the actual rendered result,
+5. revise weak output,
+6. leave `output/final.mp4` ready.
 
-Required:
-- updated `CLIPS.md`
-- updated `clips.json`
-- `production/clips/<id>.svml`
-- `production/clips/<id>.svrun`
+Do not ask the user to run intermediate commands.
 
-Candidate source ranges are evidence only. Final clips must make independent editing decisions.
+## Cost/runtime
 
-## Baked elements
+Do not call paid media-generation APIs unless explicitly authorized.
 
-If captions, overlays, graphics or effects are baked into source pixels, do not falsely claim they were extracted into editable components.
+Use Codex for authoring and local Hypit/FFmpeg/HyperFrames for inspection/rendering.
 
-You may:
-- preserve them,
-- crop/reframe around them,
-- cover/redesign them when appropriate,
-- add new editable layers,
-- document the limitation.
-
-## Audio
-
-Inspect whether the reference actually contains audio before diagnosing or authoring sound behavior.
-
-When source audio exists, preserve or deliberately edit it as part of the Film. When it does not exist, do not invent missing original audio.
-
-## Git boundary
-
-Keep heavy reference media, evidence renders and final MP4 outputs out of Git.
-
-Keep:
-- project metadata,
-- analysis,
-- edit plans,
-- clip strategy,
-- Hypit source/run/style/component files,
-- task instructions
-
-in Git.
+Do not replace or simplify the existing HyperFrames compatibility workaround unless a specific runtime failure requires it.
