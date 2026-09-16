@@ -1,0 +1,41 @@
+<?svml using="@hypit/markup@1"?>
+<svml>
+  <import as="time" from="@hypit/timeline-author@1"/>
+  <import as="space" from="@hypit/spatial@1"/>
+  <import as="media" from="@hypit/media@1"/>
+  <import as="media-track" from="@hypit/media-track@1"/>
+  <import as="film" from="@hypit/film@1"/>
+  <import as="render" from="@hypit/render-hyperframes@1"/>
+  <import as="recipes" source="./recipes.svs"/>
+
+  <time:Clock id="clock" frame-rate="30"/>
+  <time:Timeline id="program" clock={clock} end="10s"/>
+
+  <space:Canvas id="vertical" width="720" height="1280"/>
+  <space:Frame id="full" within={vertical}
+    left="0%" top="0%" right="100%" bottom="100%"/>
+  <space:Extent id="image-size" width="720" height="1280"/>
+
+  <media:Image id="hero" src="../assets/images/demo-card.svg"/>
+
+  <media-track:Track id="visuals" timeline={program.timeline} canvas={vertical}>
+    <media-track:Item id="hero-image"
+      image={hero}
+      extent={image-size}
+      during="program"
+      frame={full}
+      appearance={recipes.media.hero}
+      motion={recipes.motion.hero}/>
+  </media-track:Track>
+
+  <film:Film id="main"
+    canvas={vertical}
+    timeline={program.timeline}
+    appearance={recipes.film.vertical}>
+    <film:Track source={visuals.visual}/>
+  </film:Film>
+
+  <render:Video id="final"
+    composition={main.composition}
+    timeline={program.timeline}/>
+</svml>

@@ -1,0 +1,12 @@
+node_modules/
+.hypit/
+.tools/
+outputs/
+.env
+.DS_Store
+
+# Generated media. Keep source/reference assets intentionally.
+assets/generated/
+assets/audio/*.wav
+assets/audio/*.mp3
+assets/audio/*.m4a
