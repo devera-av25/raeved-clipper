@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["complete", "blocked"]},
+    "project": {"type": "string"},
+    "output": {"type": "string"},
+    "summary": {"type": "string"},
+    "operationCount": {"type": "integer", "minimum": 0},
+    "qcPassed": {"type": "boolean"},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["status", "project", "output", "summary", "operationCount", "qcPassed", "warnings"],
+  "additionalProperties": false
+}
