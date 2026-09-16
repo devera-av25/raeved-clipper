@@ -1,176 +1,144 @@
 # Raeved Clipper
 
-Reference-first video cloning, editing and multi-clip repurposing built around Hypit.
+Automated reference-to-edited-video pipeline built around Codex + Hypit.
 
-The faithful clone is an intermediate validation step. The required product outcome is:
+The normal workflow is one command:
 
-    reference
-       ↓
-    understand
-       ↓
-    editable baseline
-       ↓
-    ├── meaningfully edited variant
-    └── multiple independently edited clips
+```bash
+npm run edit -- assets/reference/sample-video.mp4 sample-video
+```
 
-## Existing project: prepare the new workflow
+That command runs the complete pipeline:
 
-For an already-created project such as `videoplayback`:
+```text
+input video
+   ↓
+local Hypit inspection
+   ↓
+Codex non-interactive editing agent
+   ↓
+native Hypit edit authoring
+   ↓
+local render
+   ↓
+rendered-frame visual QC + revision
+   ↓
+projects/<name>/output/final.mp4
+```
 
-    git pull
-    npm run workflow:prepare -- videoplayback
-    npm run workflow:status -- videoplayback
+There is no required faithful-clone stage.
 
-This creates/refreshes:
+## Requirements
 
-    projects/videoplayback/tasks/
-      01_RECONSTRUCT.md
-      02_EDIT_VARIANT.md
-      03_CREATE_CLIPS.md
+- Node.js 22.15+
+- npm
+- FFmpeg / FFprobe
+- Hypit local runtime
+- Codex CLI authenticated on the machine
+- Hypit Skill available to Codex
 
-These files are the exact Codex/Hypit authoring contracts.
+The pipeline uses `codex exec` non-interactively and reuses the machine's existing Codex authentication.
 
-## New project
+## Run
 
-    npm run clone:init -- /absolute/path/to/reference.mp4 my-project
-    npm run clone:inspect -- my-project
-    npm run workflow:status -- my-project
+```bash
+npm run edit -- <video-path> [project-name]
+```
 
-Optional transcription, when your configured Hypit transcription route supports the source language:
+Example:
 
-    npm run clone:transcribe -- my-project en
-    npm run clone:inspect -- my-project
+```bash
+npm run edit -- assets/reference/sample-video.mp4 sample-video
+```
 
-## Stage 1 - reconstruction baseline
+If the project already exists and you intentionally want a clean rerun:
 
-In Codex, invoke the Hypit Skill and tell it to follow:
+```bash
+npm run edit -- assets/reference/sample-video.mp4 sample-video --force
+```
 
-    projects/my-project/tasks/01_RECONSTRUCT.md
+Final deliverable:
 
-Required authored run:
+```text
+projects/sample-video/output/final.mp4
+```
 
-    projects/my-project/production/clone.svrun
+## Fixed project schema
 
-Validate and render:
+```text
+projects/<name>/
+├── job.json
+├── input/
+│   └── source.<ext>
+├── analysis/
+│   ├── source-probe.json
+│   ├── source-boundaries.json
+│   └── source-overview.jpg
+├── edit-plan.json
+├── production/
+│   ├── main.svml
+│   ├── main.svrun
+│   ├── *.svs
+│   └── packages/              # optional
+├── qc/
+│   ├── final-overview.jpg
+│   └── report.json
+├── output/
+│   └── final.mp4
+└── agent/
+    ├── prompt.md
+    └── result.json
+```
 
-    npm run clone:plan -- my-project
-    npm run clone:render -- my-project
+The directories are not advisory. The pipeline, prompt contract, and validator all use these exact paths.
 
-The render command automatically exports:
+## Hypit is the editor
 
-    projects/my-project/outputs/clone.mp4
+The editing agent is required to use native Hypit authoring capabilities instead of merely cutting and rejoining the source.
 
-The baseline exists to validate understanding. Do not treat it as the final edited deliverable.
+Examples include:
 
-## Stage 2 - creative edited variant
+- `media:Transform` for trim/retime,
+- `media-track` for crop/reframe/punch-ins/overlays/B-roll,
+- `typography-track` and `caption-fine` for authored readable text,
+- sound/audio tracks when source audio exists,
+- effects/transitions when useful,
+- Film/Render for the final composition.
 
-In Codex/Hypit:
+The validator rejects jobs that document too little editing or use too few native Hypit editing families.
 
-    Follow projects/my-project/tasks/02_EDIT_VARIANT.md exactly.
-    Use the existing analysis and clone as the baseline.
-    Do not stop at a faithful reconstruction.
+## What counts as edited
 
-Required files:
+A valid edit must document at least three meaningful operations across at least two editorial categories.
 
-    projects/my-project/EDIT_PLAN.md
-    projects/my-project/production/edited.svml
-    projects/my-project/production/edited.svrun
+The output must not be:
+- the original split into shots and rejoined,
+- effectively identical timing/framing with cosmetic text,
+- only a re-encode,
+- random zooms/effects added to satisfy a checklist.
 
-Then:
+## Text quality
 
-    npm run edit:plan -- my-project
-    npm run edit:render -- my-project
+Text is optional.
 
-The render command automatically exports:
+If text is added, it must use explicit contrast protection and must be reviewed on the actual rendered frames. Low-contrast text, collisions with baked captions, and overlays that do not visually belong are failures.
 
-    projects/my-project/outputs/edited.mp4
+## Validate an existing job
 
-Open on macOS:
+```bash
+npm run edit:validate -- sample-video
+```
 
-    open projects/my-project/outputs/edited.mp4
-
-## Stage 3 - multiple independently edited clips
-
-In Codex/Hypit:
-
-    Follow projects/my-project/tasks/03_CREATE_CLIPS.md exactly.
-    Select useful standalone moments and author each as an independent edit.
-    Do not create raw start/end slices as final clips.
-
-Expected files:
-
-    projects/my-project/CLIPS.md
-    projects/my-project/clips.json
-    projects/my-project/production/clips/<clip-id>.svml
-    projects/my-project/production/clips/<clip-id>.svrun
-
-Optional evidence cuts from the chosen source ranges:
-
-    npm run clone:candidates -- my-project
-
-Those are review evidence only.
-
-Plan every authored clip:
-
-    npm run clips:plan -- my-project
-
-Render and automatically export every clip:
-
-    npm run clips:render -- my-project
-
-Outputs:
-
-    projects/my-project/outputs/clips/<clip-id>.mp4
-
-On macOS:
-
-    open projects/my-project/outputs/clips
-
-## Check progress at any time
-
-    npm run workflow:status -- my-project
-
-It reports whether inspection, baseline, edited variant and clip runs/MP4s exist and tells you which agent task is next.
-
-## Commands
-
-    npm run workflow:prepare -- <project>
-    npm run workflow:status -- <project>
-
-    npm run clone:init -- <video> [project]
-    npm run clone:inspect -- <project>
-    npm run clone:transcribe -- <project> <language>
-    npm run clone:candidates -- <project>
-    npm run clone:plan -- <project>
-    npm run clone:render -- <project>
-
-    npm run edit:plan -- <project>
-    npm run edit:render -- <project>
-
-    npm run clips:plan -- <project>
-    npm run clips:render -- <project>
-
-## Important division of responsibility
-
-The npm commands handle deterministic local inspection, validation, rendering and exporting.
-
-The creative reconstruction/editing step is performed by Codex (or another coding agent) using the Hypit Skill and the task files. Raeved Clipper does not pretend ordinary Node scripts can make semantic editorial decisions by themselves.
-
-## Cost policy
-
-- No automatic paid model/API fallback.
-- Prefer existing/reference/local media.
-- Local Hypit/FFmpeg/HyperFrames for inspection and rendering.
-- Any paid generation service must be deliberately authorized.
-
-## Local Hypit runtime
+## Local runtime repair
 
 The existing HyperFrames compatibility workaround remains intact.
 
-If the renderer reports missing `@hypit/*` or `@hyperframes/*` packages:
+If local rendering reports missing Hypit/HyperFrames internals:
 
-    npm run prepare:hyperframes
-    npm run link:hypit-internals
-    npm run programs:up
+```bash
+npm run prepare:hyperframes
+npm run link:hypit-internals
+npm run programs:up
+```
 
-Then retry the relevant plan/render command.
+Then rerun the edit pipeline.
