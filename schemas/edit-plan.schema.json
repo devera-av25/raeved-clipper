@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {"const": "raeved.edit-plan@1"},
+    "objective": {"type": "string", "minLength": 1},
+    "sourceSummary": {"type": "string", "minLength": 1},
+    "strategy": {"type": "string", "minLength": 1},
+    "operations": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {"enum": ["pacing", "structure", "framing", "typography", "graphics", "transitions-effects", "audio"]},
+          "description": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1},
+          "hypitPrimitive": {"type": "string", "minLength": 1}
+        },
+        "required": ["category", "description", "rationale", "hypitPrimitive"],
+        "additionalProperties": false
+      }
+    },
+    "textPolicy": {
+      "type": "object",
+      "properties": {"used": {"type": "boolean"}, "reason": {"type": "string"}, "contrastStrategy": {"type": "string"}},
+      "required": ["used", "reason", "contrastStrategy"], "additionalProperties": false
+    },
+    "audioPolicy": {
+      "type": "object",
+      "properties": {"sourceHasAudio": {"type": "boolean"}, "strategy": {"type": "string"}},
+      "required": ["sourceHasAudio", "strategy"], "additionalProperties": false
+    }
+  },
+  "required": ["format", "objective", "sourceSummary", "strategy", "operations", "textPolicy", "audioPolicy"],
+  "additionalProperties": false
+}
