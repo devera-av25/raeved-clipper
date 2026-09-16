@@ -1,22 +1,20 @@
 {
-  "name": "raved-clipper",
+  "name": "raeved-clipper",
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.15.0"
-  },
+  "engines": {"node": ">=22.15.0"},
   "scripts": {
-    "check": "hypit check src/demo.svml --workspace .",
-    "plan": "hypit plan src/demo.svrun --workspace . --runtime ./hypit.runtime.json",
-    "render:demo": "hypit build src/demo.svrun --workspace . --runtime ./hypit.runtime.json --follow",
+    "edit": "node scripts/edit-pipeline.mjs",
+    "edit:validate": "node scripts/edit-validate.mjs",
     "prepare:hyperframes": "hypit packages install hyperframes@0.7.101 && node scripts/link-hypit-internals.mjs",
     "programs:up": "hypit programs up --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "doctor": "hypit doctor --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "link:hypit-internals": "node scripts/link-hypit-internals.mjs",
-    "postinstall": "node scripts/link-hypit-internals.mjs"
+    "postinstall": "node scripts/link-hypit-internals.mjs",
+    "check": "hypit check src/demo.svml --workspace .",
+    "plan": "hypit plan src/demo.svrun --workspace . --runtime ./hypit.runtime.json",
+    "render:demo": "hypit build src/demo.svrun --workspace . --runtime ./hypit.runtime.json --follow"
   },
-  "dependencies": {
-    "@hypit/hypit": "0.1.10"
-  }
+  "dependencies": {"@hypit/hypit": "0.1.10"}
 }

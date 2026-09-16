@@ -5,8 +5,40 @@ outputs/
 .env
 .DS_Store
 
-# Generated media. Keep source/reference assets intentionally.
+# Generated media.
 assets/generated/
 assets/audio/*.wav
 assets/audio/*.mp3
 assets/audio/*.m4a
+
+# Hypit-native edit projects: keep authored truth, ignore heavy/reproducible media/evidence.
+projects/*/references/*/source.mp4
+projects/*/references/*/source.mov
+projects/*/references/*/source.mkv
+projects/*/references/*/source.webm
+projects/*/references/*/probe.json
+projects/*/references/*/boundaries.json
+projects/*/references/*/evidence/
+projects/*/output/
+projects/*/agent/
+
+# Generated target assets.
+projects/*/productions/*/assets/*.wav
+projects/*/productions/*/assets/*.aiff
+projects/*/productions/*/assets/*.mp3
+projects/*/productions/*/assets/*.m4a
+
+# Legacy workflow paths.
+projects/*/input/
+projects/*/analysis/
+projects/*/qc/
+projects/*/production/*.wav
+projects/*/production/*.aiff
+projects/*/production/*.mp3
+projects/*/production/*.m4a
+projects/*/reference/*.mp4
+projects/*/reference/*.mov
+projects/*/reference/*.mkv
+projects/*/reference/*.webm
+projects/*/evidence/
+projects/*/outputs/

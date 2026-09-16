@@ -1,96 +1,156 @@
-# Raved Clipper
+# Raeved Clipper
 
-Local-first, AI-assisted short-form video production built around Hypit.
+Automated reference-to-edited-video pipeline built around **Codex + Hypit**, following Hypit's own production model instead of a custom editing checklist.
 
-The goal is to reuse the AI subscriptions you already have for planning and image creation, while keeping the actual clip assembly, rendering, and eventually voice generation local whenever practical.
+Normal usage is still one command:
 
-## v0 scope
+```bash
+npm run edit -- assets/reference/sample-video.mp4 sample-video
+```
 
-This first version intentionally starts small:
+## What the pipeline does
 
-- Hypit as the composition/rendering layer.
-- Local HyperFrames and local media providers only.
-- A 10-second portrait demo that does not call a paid generation API.
-- Assets are normal project files, so images made in ChatGPT or Antigravity can simply be dropped into the repo.
-- Voice is kept behind a separate local step. The first recommended Filipino-capable candidate is MOSS-TTS v1.5 / Local-Transformer v1.5.
-- No automatic paid API fallback.
+```text
+reference video
+   ↓
+Hypit media evidence
+   ↓
+reference ANALYSIS.md + TIMELINE.md
+   ↓
+production BRIEF.md
+   ↓
+director TREATMENT.md
+   ↓
+Hypit Author Source / Recipes / Runs
+   ↓
+semantic Timeline + components
+   ↓
+render
+   ↓
+watch/listen to final MP4
+   ↓
+revise Treatment or implementation if needed
+   ↓
+projects/<name>/output/final.mp4
+```
 
-## Requirements
+There is no faithful-clone stage and no required list of titles, zooms, effects, or narration.
 
-- Node.js 22.15 or newer.
-- npm.
-- A local browser/media environment supported by Hypit. The bootstrap script installs Hypit's pinned HyperFrames package and prepares its managed browser.
-- Optional later: Python/local TTS tooling.
+## Why this structure
 
-## Quick start
+Hypit's production prior is semantic:
 
-    ./scripts/bootstrap.sh
-    npm run check
-    npm run plan
-    npm run render:demo
+- reference seconds locate evidence,
+- Script Segments describe performable passages,
+- Selections describe meaningful spans,
+- Moments describe meaningful events,
+- components decide how those meanings appear,
+- Brief records the user's goal,
+- Treatment is the director's creative answer.
 
-The demo source is in src/demo.svml. Replace assets/images/demo-card.png with a real portrait image once the local render works.
+That means a title appears because it helps an idea land, B-roll covers an explanation because it supports that explanation, and a reveal/effect/sound can share a Moment because they serve the same payoff.
 
-## Project layout
+The pipeline does not force decoration merely to prove that editing happened.
 
-    assets/
-      images/        supplied/generated image assets
-      audio/         voice/music assets
-    docs/
-      architecture.md
-      voice.md
-    scripts/
-      check-env.sh
-      bootstrap.sh
-    src/
-      demo.svml
-      demo.svrun
-      recipes.svs
-    hypit.runtime.json
+## Run
 
-## Cost policy
+```bash
+npm run edit -- <video-path> [project-name]
+```
 
-The default project must remain runnable without paid model APIs.
+Example:
 
-Codex or Antigravity may help author/edit the workflow using the subscriptions available to the developer. Images can be generated in those subscribed products and saved as ordinary assets. Hypit should use local providers unless a paid provider is deliberately added later.
+```bash
+npm run edit -- assets/reference/sample-video.mp4 sample-video --force
+```
 
-Any future paid image, video, voice, or LLM provider must be opt-in and documented separately.
+Use `--force` when replacing a project created by the previous workflow.
 
-## Current limitation
+Final deliverable:
 
-ChatGPT and Antigravity subscription access is not the same as API access. For v0, images created through those subscribed apps are imported as files rather than requested automatically by Hypit.
+```text
+projects/sample-video/output/final.mp4
+```
 
-See docs/architecture.md for the intended pipeline and docs/voice.md for the local TTS direction.
+## Hypit-native project layout
 
+```text
+projects/<name>/
+├── job.json
+├── references/
+│   └── source/
+│       ├── source.mp4
+│       ├── ANALYSIS.md
+│       ├── TIMELINE.md
+│       ├── probe.json
+│       ├── boundaries.json
+│       └── evidence/
+│           └── overview.jpg
+├── productions/
+│   └── main/
+│       ├── BRIEF.md
+│       ├── TREATMENT.md
+│       ├── authors/
+│       ├── recipes/
+│       ├── runs/
+│       ├── assets/
+│       └── PROGRESS.md        # optional while work is in progress
+├── output/
+│   └── final.mp4
+└── agent/
+    ├── prompt.md
+    └── result.json
+```
 
-## HyperFrames local runtime
+This mirrors Hypit's recommended separation of **reference truth** from **target truth**.
 
-Hypit's local renderer uses an exact machine-level HyperFrames package rather than treating it as an ordinary project dependency.
+## Editing philosophy
 
-If preflight reports:
+The agent is expected to use the installed Hypit Skill and choose the right production abstractions for the Treatment:
 
-    MANAGED_PROGRAM_DOWN: hyperframes.local is not usable: cannot locate installed package hyperframes
+- Performance
+- Media / B-roll
+- Caption
+- Typography
+- MG
+- Effects
+- Sound / Audio
+- project components for coordinated layout/state/motion
 
-run:
+No one system is mandatory.
 
-    npm run prepare:hyperframes
-    npm run programs:up
-    npm run plan
+For spoken work, semantic authoring through Script + Selections + Moments is preferred. For speechless work, wordless Segments, authored Timeline intervals, visual action, and components can carry the piece without inventing narration.
 
-The pinned version for Hypit 0.1.10 is hyperframes 0.7.101.
+## Quality gate
 
+The validator does not count effects.
 
-## Hypit 0.1.10 local-render compatibility
+Instead it checks that:
+- the reference Analysis and Timeline were actually developed,
+- the production Treatment was actually developed,
+- Author Source and Run files exist,
+- the final MP4 exists and probes correctly,
+- the agent reports that it watched/listened to the final encoded file,
+- the final output satisfies the Brief and realizes the Treatment.
 
-Hypit 0.1.10 spawns child processes for local HyperFrames rendering that do not inherit the parent CLI's custom module resolution hooks. As a result, the child worker needs:
-- internal `@hypit/*` package folders (shipped inside `node_modules/@hypit/hypit/packages`)
-- machine-installed `@hyperframes/*` packages (like `@hyperframes/engine`, prepared in Hypit's host package cache)
+This follows Hypit's own principle: **done means watched**.
 
-to be resolvable in `node_modules`.
+## Cost
 
-This project runs `scripts/link-hypit-internals.mjs` during `npm install` and `npm run prepare:hyperframes` to expose both `@hypit/*` and `@hyperframes/*` under `node_modules`.
+Paid generation or speech services are not used unless explicitly authorized.
 
-If a render reports `ERR_MODULE_NOT_FOUND` for an internal `@hypit/*` or `@hyperframes/*` package, run:
+The agent may reuse source/local media, build local project components, and use local HyperFrames rendering.
 
-    npm run link:hypit-internals
-    npm run render:demo
+## Local runtime repair
+
+The existing HyperFrames compatibility workaround remains intact.
+
+If rendering reports missing Hypit/HyperFrames internals:
+
+```bash
+npm run prepare:hyperframes
+npm run link:hypit-internals
+npm run programs:up
+```
+
+Then rerun the edit pipeline.

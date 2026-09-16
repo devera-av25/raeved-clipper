@@ -1,57 +1,81 @@
 # Architecture
 
-## Target pipeline
+## Product direction
 
-    Codex / Antigravity
-            |
-            | authors/edits project files
-            v
-    +-----------------------+
-    |   Raved Clipper       |
-    |   Hypit composition   |
-    +-----------------------+
-       |        |        |
-       |        |        +--> captions / graphics / effects
-       |        +-----------> local voice WAV
-       +--------------------> supplied images/video
-                |
-                v
-       local HyperFrames/media
-                |
-                v
-             final MP4
+Raeved Clipper has one product output: a polished edited video.
 
-## Cost boundary
+It does not spend an agent pass reproducing the source as a faithful clone.
 
-The repository defaults to local providers. There is no HypiHub, OpenAI API, Gemini API, ElevenLabs API, Seedance API, or other metered generation provider in hypit.runtime.json.
+```text
+source video
+  |
+  | deterministic local inspection
+  v
+analysis evidence
+  |
+  | one Codex non-interactive run
+  v
+edit plan + Hypit production
+  |
+  | native Hypit edit graph
+  v
+local render
+  |
+  | actual rendered-frame QC
+  v
+revision if needed
+  |
+  v
+validated final.mp4
+```
 
-Subscription products such as ChatGPT/Codex and Antigravity can still be used interactively to plan the clip or generate images. Those images enter this project as ordinary files.
+## Responsibility boundary
 
-## Milestones
+### Node orchestrator
 
-### v0: local render baseline
+Owns:
+- canonical directories,
+- manifest/schema,
+- source admission,
+- deterministic probe/boundary/overview evidence,
+- Codex invocation,
+- post-run validation.
 
-Prove that a portrait Hypit composition can check, plan, and render without a generation API.
+It does not make semantic editing decisions.
 
-### v1: local voice asset
+### Codex editing agent
 
-Add a local TTS command that creates assets/audio/voice.wav, then place that audio on the Hypit timeline.
+Owns:
+- interpreting the source,
+- deciding what to change,
+- authoring native Hypit edits,
+- local rendering,
+- rendered-output inspection,
+- revision when quality is weak.
 
-### v2: speech alignment and captions
+### Hypit
 
-Enable local WhisperX, align voice audio, and generate word-synchronized captions.
+Owns the audiovisual edit graph:
+- media transforms,
+- timeline/media tracks,
+- spatial framing,
+- typography/captions,
+- sound/audio tracks,
+- effects/components,
+- Film composition,
+- render output.
 
-### v3: reusable short template
+## Quality gates
 
-Create a reusable episode format with:
-- portrait visual layout
-- character/reference image
-- voice
-- caption styling
-- motion/zoom
-- sound effects/music
-- repeatable per-episode inputs
+A job cannot pass merely because an MP4 exists.
 
-### v4: optional selective generation
+Validation checks:
+- `raeved.edit-plan@1`,
+- at least three edit operations,
+- at least two editorial categories,
+- at least two native Hypit editing families,
+- explicit contrast protection whenever authored text is present,
+- valid rendered video,
+- completed agent visual QC.
 
-Only after the local pipeline is stable, add optional model providers for shots that truly require generated motion/video. Paid providers must remain opt-in.
+The agent also reviews the rendered frame grid and must revise unreadable text, poor placement, broken crops, weak pacing, or a near-copy result before finishing.
