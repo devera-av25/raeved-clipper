@@ -10,3 +10,11 @@ assets/generated/
 assets/audio/*.wav
 assets/audio/*.mp3
 assets/audio/*.m4a
+
+# Clone projects: keep analysis/production, ignore heavy local media.
+projects/*/reference/*.mp4
+projects/*/reference/*.mov
+projects/*/reference/*.mkv
+projects/*/reference/*.webm
+projects/*/evidence/
+projects/*/outputs/

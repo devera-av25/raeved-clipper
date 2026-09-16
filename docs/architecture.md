@@ -1,57 +1,84 @@
 # Architecture
 
-## Target pipeline
+## Product direction
 
-    Codex / Antigravity
-            |
-            | authors/edits project files
-            v
-    +-----------------------+
-    |   Raved Clipper       |
-    |   Hypit composition   |
-    +-----------------------+
-       |        |        |
-       |        |        +--> captions / graphics / effects
-       |        +-----------> local voice WAV
-       +--------------------> supplied images/video
-                |
-                v
-       local HyperFrames/media
-                |
-                v
-             final MP4
+Raeved Clipper is a reference-first cloning and repurposing workflow.
+
+Its target is not "prompt -> generated short". Its target is:
+
+    existing/reference video
+              |
+              v
+       Hypit local inspection
+       + Codex/Hypit Skill
+              |
+              v
+       reusable edit model
+       ANALYSIS + TIMELINE
+              |
+              v
+      editable Hypit production
+              |
+       +------+------+
+       |             |
+       v             v
+    edited       multiple
+    variant       clips
+
+## Clone stages
+
+### 1. Admit the reference
+
+Reference media stays local under `projects/<name>/reference/`.
+
+### 2. Generate deterministic evidence
+
+Use Hypit's local media tools for:
+- probe metadata,
+- visual-change candidates,
+- time-labeled frame grids,
+- focused frame/cut evidence,
+- optional timed transcription.
+
+These tools provide evidence. They do not decide which moments are editorially meaningful.
+
+### 3. Build the edit model
+
+Codex/Hypit Skill watches the source and records:
+- whole-piece structure in `ANALYSIS.md`,
+- time-locatable behavior in `TIMELINE.md`,
+- candidate standalone passages in `CLIPS.md` / `clips.json`.
+
+Every important edit should record both its source time and its purpose.
+
+### 4. Reconstruct the faithful clone
+
+The production under `production/` recreates the reference as editable Hypit Source, Recipes and Runs.
+
+The first render should preserve the reference's meaningful cut, caption, B-roll, motion, graphic and sound relationships closely enough to prove that the clone is genuinely editable.
+
+### 5. Produce variants
+
+Change aspect, pacing, captions, graphics, music, B-roll, branding or source material from the editable production rather than re-analyzing the video.
+
+### 6. Produce multiple clips
+
+Clip selection and clip editing are separate.
+
+A candidate range identifies a useful source passage. The final clip is a new composition that can reframe, tighten pauses, add a hook, change captions, introduce B-roll, add zooms/effects and create an ending suited to Shorts/Reels/TikTok.
 
 ## Cost boundary
 
-The repository defaults to local providers. There is no HypiHub, OpenAI API, Gemini API, ElevenLabs API, Seedance API, or other metered generation provider in hypit.runtime.json.
+The default repository uses local Hypit/FFmpeg/HyperFrames inspection and rendering.
 
-Subscription products such as ChatGPT/Codex and Antigravity can still be used interactively to plan the clip or generate images. Those images enter this project as ordinary files.
+Codex can interpret the reference and author the production through the Hypit Skill. Paid generation services are optional and must be explicitly chosen. There is no automatic paid fallback.
 
-## Milestones
+## Current milestone
 
-### v0: local render baseline
+One real reference video must successfully produce:
 
-Prove that a portrait Hypit composition can check, plan, and render without a generation API.
-
-### v1: local voice asset
-
-Add a local TTS command that creates assets/audio/voice.wav, then place that audio on the Hypit timeline.
-
-### v2: speech alignment and captions
-
-Enable local WhisperX, align voice audio, and generate word-synchronized captions.
-
-### v3: reusable short template
-
-Create a reusable episode format with:
-- portrait visual layout
-- character/reference image
-- voice
-- caption styling
-- motion/zoom
-- sound effects/music
-- repeatable per-episode inputs
-
-### v4: optional selective generation
-
-Only after the local pipeline is stable, add optional model providers for shots that truly require generated motion/video. Paid providers must remain opt-in.
+1. inspection evidence,
+2. durable analysis/timeline,
+3. an editable faithful Hypit clone,
+4. one intentionally edited variant,
+5. two or more independently edited clips.

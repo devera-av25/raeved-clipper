@@ -1,19 +1,38 @@
-# Raved Clipper
+# Raeved Clipper
 
-Local-first, AI-assisted short-form video production built around Hypit.
+Reference-first video cloning and repurposing built around Hypit.
 
-The goal is to reuse the AI subscriptions you already have for planning and image creation, while keeping the actual clip assembly, rendering, and eventually voice generation local whenever practical.
+The goal is to turn an existing video into an understood, editable Hypit production that can be re-cut, restyled, adapted and split into multiple independently edited clips while keeping inspection and rendering local whenever practical.
 
-## v0 scope
+## Current scope
 
-This first version intentionally starts small:
+The active milestone is the real reference-clone workflow:
 
-- Hypit as the composition/rendering layer.
-- Local HyperFrames and local media providers only.
-- A 10-second portrait demo that does not call a paid generation API.
-- Assets are normal project files, so images made in ChatGPT or Antigravity can simply be dropped into the repo.
-- Voice is kept behind a separate local step. The first recommended Filipino-capable candidate is MOSS-TTS v1.5 / Local-Transformer v1.5.
-- No automatic paid API fallback.
+- local reference video as the source of truth,
+- Hypit media inspection for metadata, boundaries and frame evidence,
+- Codex + Hypit Skill for understanding the editing relationships,
+- editable Hypit reconstruction under a per-project production directory,
+- edited variants from that reconstruction,
+- multiple independently edited clips from the same analyzed source,
+- no automatic paid generation fallback.
+
+### Start a clone project
+
+    npm run clone:init -- /absolute/path/to/reference.mp4 first-clone
+    npm run clone:inspect -- first-clone
+
+Optional timed speech evidence, once transcription is configured:
+
+    npm run clone:transcribe -- first-clone en
+    npm run clone:inspect -- first-clone
+
+After analysis, proposed source passages go in `projects/first-clone/clips.json`. Materialize time-labeled review copies with:
+
+    npm run clone:candidates -- first-clone
+
+Those candidate cuts are evidence only. Final clips should be rebuilt as edits under `production/`.
+
+See `docs/architecture.md` and `projects/README.md`.
 
 ## Requirements
 

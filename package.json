@@ -1,5 +1,5 @@
 {
-  "name": "raved-clipper",
+  "name": "raeved-clipper",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -14,7 +14,11 @@
     "programs:up": "hypit programs up --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "doctor": "hypit doctor --endpoint hyperframes.local --runtime ./hypit.runtime.json",
     "link:hypit-internals": "node scripts/link-hypit-internals.mjs",
-    "postinstall": "node scripts/link-hypit-internals.mjs"
+    "postinstall": "node scripts/link-hypit-internals.mjs",
+    "clone:init": "node scripts/clone-init.mjs",
+    "clone:inspect": "node scripts/clone-inspect.mjs",
+    "clone:transcribe": "node scripts/clone-transcribe.mjs",
+    "clone:candidates": "node scripts/clone-candidates.mjs"
   },
   "dependencies": {
     "@hypit/hypit": "0.1.10"
