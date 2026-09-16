@@ -18,7 +18,9 @@
     "clone:init": "node scripts/clone-init.mjs",
     "clone:inspect": "node scripts/clone-inspect.mjs",
     "clone:transcribe": "node scripts/clone-transcribe.mjs",
-    "clone:candidates": "node scripts/clone-candidates.mjs"
+    "clone:candidates": "node scripts/clone-candidates.mjs",
+    "clone:plan": "node scripts/clone-run.mjs plan",
+    "clone:render": "node scripts/clone-run.mjs build"
   },
   "dependencies": {
     "@hypit/hypit": "0.1.10"
