@@ -1,14 +1,15 @@
-# Raeved Clipper production edit
+# Raeved Clipper creator edit
 
 Use the installed Hypit Skill. You are the editing agent for **{{PROJECT_NAME}}**.
 
-This is a production editing task, NOT a cloning task. Do not spend time creating a faithful clone first.
+This is a production editing task, NOT a cloning task. The final result should visibly feel like a human editor added production value.
 
 ## Fixed job contract
 
 Project: `{{PROJECT_DIR}}`
 
-Inputs:
+Read:
+- `{{PROJECT_DIR}}/profile.json` — mandatory edit profile
 - `{{PROJECT_DIR}}/input/source.*`
 - `{{PROJECT_DIR}}/analysis/source-probe.json`
 - `{{PROJECT_DIR}}/analysis/source-boundaries.json`
@@ -21,63 +22,100 @@ Required authored outputs:
 - `{{PROJECT_DIR}}/edit-plan.json` conforming to `schemas/edit-plan.schema.json`
 - `{{PROJECT_DIR}}/production/main.svml`
 - `{{PROJECT_DIR}}/production/main.svrun`
-- any needed `.svs` or local project components under `production/`
+- any needed `.svs`, assets, or local components under `production/`
 
 Required final outputs:
 - `{{PROJECT_DIR}}/output/final.mp4`
 - `{{PROJECT_DIR}}/qc/final-overview.jpg`
 
-## What EDITED means
+## Follow the profile, not a generic minimum
 
-Create a genuinely different, polished edit. A valid result has at least 3 meaningful edit operations across at least 2 categories: pacing, structure, framing, typography, graphics, transitions-effects, audio.
+The job's `profile.json` defines the required editing intensity and signature.
 
-Do not perform arbitrary edits merely to satisfy a count. Every change should improve clarity, rhythm, emphasis, readability, or presentation.
+For the default creator profile, that means the finished piece should contain a restrained but clearly visible editorial layer, including:
+- multiple short animated mini-titles or callouts,
+- multiple purposeful motion accents such as punch-ins, reframes, animated title entry/exit, or content-driven transitions,
+- stronger pacing decisions,
+- narration when required by the profile.
 
-The result is NOT acceptable if it is:
-- the original split into shots and rejoined,
-- effectively identical timing/framing with cosmetic text,
-- a re-encode with minor decoration,
-- random zooms/captions with no editorial purpose.
+Do not satisfy these mechanically. Each signature element must clarify, structure, emphasize, or improve the source.
+
+## Mini-titles
+
+Mini-titles are short editorial beats, usually 1–6 words. Use them for section labels, context, hook/reveal emphasis, or transitions between ideas.
+
+They must:
+- add meaning instead of restating obvious baked text,
+- use `typography-track` or another appropriate native Hypit text system,
+- animate in/out or otherwise have purposeful motion,
+- use strong contrast protection,
+- avoid important subjects and baked captions,
+- look visually consistent across the piece.
+
+For a ~30–40 second video, a few well-spaced mini-titles are usually more effective than constant text.
+
+## Narration
+
+Read the profile's narration rules.
+
+If narration is required or clearly helpful, write a short narration script under:
+`{{PROJECT_DIR}}/production/narration.txt`
+
+For zero-cost local narration on this Mac, generate the audio with:
+
+`node scripts/narrate-local.mjs --text-file {{PROJECT_DIR}}/production/narration.txt --to {{PROJECT_DIR}}/production/narration.wav`
+
+Then author that WAV into Hypit using native media normalization + audio track/sound composition. Keep narration concise: hook, bridge, explanation, or payoff. Do not describe what the viewer can already plainly see.
+
+If the source already has useful audio, preserve it and only add narration where it genuinely improves the edit.
+
+Do not use a paid speech provider.
 
 ## Use Hypit as the editor
 
 Do not reduce Hypit to a renderer for pre-cut slices.
 
-Use native Hypit capabilities where appropriate:
+Use native capabilities where appropriate:
 - `media:Transform` for trim/retime,
 - `media-track` + Frames/appearance/motion for crop, reframe, punch-ins, overlays and B-roll,
-- `typography-track` for titles/callouts,
+- `typography-track` for animated titles/callouts,
 - `caption-fine` for timed captions when justified,
-- audio/sound tracks when source audio exists,
+- audio/sound tracks for source audio, local narration, music or SFX when locally available,
 - installed effects/transitions when they improve the edit,
 - Film/Render for final composition.
 
 Use `hypit vocabulary` to confirm installed syntax. Do not invent components.
 
+## What EDITED means
+
+The result must make the required number of meaningful operations/categories from `profile.json`.
+
+It is NOT acceptable if it is:
+- the original split and rejoined,
+- effectively identical timing/framing with cosmetic text,
+- a re-encode with minor decoration,
+- random effects,
+- mini-titles added as static stickers,
+- narration pasted over the entire video without editorial purpose.
+
 ## Text quality is a hard gate
 
-Text is optional. Bad text is worse than no text.
+Before adding text, inspect the underlying frames and avoid baked captions/graphics and important subjects.
 
-Before adding text, inspect the underlying frames and avoid baked captions/graphics and important subjects. Any text must be readable on the actual background and visually belong to the source.
-
-For dark or variable backgrounds use a robust treatment such as light text with dark stroke/shadow and, when needed, a dark translucent background/pill with padding. Never accept dark text on a naturally dark region. Respect safe areas and keep overlays restrained.
-
-## Editing behavior
-
-Act like an editor: remove weak holds/dead time, strengthen the opening when possible, vary framing purposefully, use punch-ins/reframes to emphasize meaningful moments, and restructure only when meaning remains correct. Preserve source audio when present unless there is an editorial reason to change it. If the source has no audio, do not invent "original" audio.
-
-Do not use paid media-generation APIs/services. Reuse source/local assets and local HyperFrames rendering.
+Any authored text must be readable on the actual rendered background. Use explicit fill and robust contrast protection such as stroke, shadow, and/or a translucent background/pill. Never accept dark-on-dark text. Respect safe areas.
 
 ## Complete the entire job in this one run
 
-1. Inspect the source and evidence; create more local Hypit frame/tile evidence if needed.
-2. Write `edit-plan.json`.
-3. Author the Hypit production.
-4. Run Hypit plan/check as needed and fix all errors.
-5. Render `main.svrun` locally and export `final.video` to `{{PROJECT_DIR}}/output/final.mp4`.
-6. Generate `{{PROJECT_DIR}}/qc/final-overview.jpg` from the ACTUAL final render.
-7. Inspect the rendered result for text contrast/readability, collisions, framing/crops, pacing, transitions/effects, and whether the video is meaningfully edited.
-8. If it looks poor or too similar to the source, revise and render again.
-9. Finish only when the actual final MP4 passes your visual review.
+1. Inspect the source and evidence; make more local Hypit evidence if needed.
+2. Read `profile.json` and design the edit around its signature requirements.
+3. Write `edit-plan.json`, including explicit mini-title, motion-accent, and narration plans.
+4. Author the Hypit production.
+5. Generate local narration when required.
+6. Run Hypit plan/check as needed and fix all errors.
+7. Render `main.svrun` locally and export `final.video` to `{{PROJECT_DIR}}/output/final.mp4`.
+8. Generate `{{PROJECT_DIR}}/qc/final-overview.jpg` from the ACTUAL final render.
+9. Inspect the actual render for title animation/readability, narration timing/mix, framing, pacing, transitions/effects, and whether the edit feels visibly authored.
+10. If it still feels merely "edited on paper," revise and render again.
+11. Finish only when the actual MP4 passes visual/editorial review.
 
 Do not ask the user to run intermediate commands and do not stop after writing source files.
