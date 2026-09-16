@@ -14,6 +14,8 @@ check_cmd() {
 
 check_cmd node
 check_cmd npm
+check_cmd ffmpeg
+check_cmd ffprobe
 
 if command -v node >/dev/null 2>&1; then
   node -e '
@@ -26,13 +28,10 @@ if command -v node >/dev/null 2>&1; then
   ' || fail=1
 fi
 
-if command -v ffmpeg >/dev/null 2>&1; then
-  printf "OK   %-10s %s\n" "ffmpeg" "$(command -v ffmpeg)"
-else
-  printf "INFO ffmpeg     not found in PATH; Hypit may prepare/use its own media tooling, but system ffmpeg is useful for debugging.\n"
-fi
-
 if [ "$fail" -ne 0 ]; then
+  echo
+  echo "Install missing host tools before continuing."
+  echo "On macOS, FFmpeg + FFprobe are provided by: brew install ffmpeg"
   exit 1
 fi
 
