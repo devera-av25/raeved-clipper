@@ -11,12 +11,16 @@ assets/audio/*.wav
 assets/audio/*.mp3
 assets/audio/*.m4a
 
-# Production edit jobs: keep durable manifest/plan/production, ignore heavy/reproducible runtime data.
+# Production edit jobs: keep durable manifest/profile/plan/production source, ignore heavy/reproducible runtime data.
 projects/*/input/
 projects/*/analysis/
 projects/*/qc/
 projects/*/output/
 projects/*/agent/
+projects/*/production/*.wav
+projects/*/production/*.aiff
+projects/*/production/*.mp3
+projects/*/production/*.m4a
 
 # Legacy clone-workflow media paths.
 projects/*/reference/*.mp4
